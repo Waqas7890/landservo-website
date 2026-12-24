@@ -47,6 +47,7 @@ var EARTH_SRC="assets/img/earth.jpg";
   // satellite/clouds/atmosphere generated in code), so it renders from file:// and https:// alike.
   var $=function(id){return document.getElementById(id)};
   var intro=$('intro'), gl=$('gl'), fx=$('fx'), c2=fx.getContext('2d'), iris=$('iris'), ci=iris.getContext('2d'), wash=$('wash'), hud=$('hud');
+  var vid=$('ivid'), VID=!!vid, VT=4.75;
   var hLat=$('hLat'), hLon=$('hLon'), hAlt=$('hAlt'), hZm=$('hZm'), hAi=$('hAi'), hBar=$('hBar'), hFix=$('hFix'), retRot=$('retRot'), skipB=$('skip');
   var TAU=Math.PI*2, W=1, H=1, dpr=1, running=false, t0=0, raf=0, noGL=false;
   var LATd=30.9693, LONd=70.9428, LAT=LATd*Math.PI/180;
@@ -445,9 +446,20 @@ var EARTH_SRC="assets/img/earth.jpg";
     hFix.textContent=t<3.7?'FIX: ACQUIRING…':'FIX: 3D · GNSS L1 + L5 · LOCKED';
   }
 
+  // AI cinematic intro video: plays through, then dissolves into the site
+  var VDUR=9.6;
+  function frameVid(t){
+    var d=(vid.duration&&isFinite(vid.duration))?vid.duration:VDUR, end=d-.15;
+    var out=sm(end-.7,end,t); intro.style.opacity=1-out; skipB.style.opacity=1-sm(end-1.1,end-.7,t);
+    if(out>.35) document.body.classList.remove('intro-on');
+    if(t>=end||vid.ended){ finish(); return }
+    raf=requestAnimationFrame(frame);
+  }
+
   function frame(){
     if(!running) return;
     var t=(performance.now()-t0)/1000;
+    if(VID){ frameVid(t); return }
     if(renderer && t<4.45) render3D(t);
     drawIris(renderer?t:Math.max(t,4.1));
     wash.style.opacity=0;
@@ -465,9 +477,24 @@ var EARTH_SRC="assets/img/earth.jpg";
     ci.setTransform(dpr,0,0,dpr,0,0); c2.setTransform(dpr,0,0,dpr,0,0);
     if(renderer){ renderer.setPixelRatio(Math.min(devicePixelRatio||1,W<760?2:1.75)); renderer.setSize(W,H,false) }
   }
-  function finish(){ running=false; cancelAnimationFrame(raf); intro.classList.add('done'); intro.style.opacity=''; document.body.classList.remove('lock','intro-on');
+  function finish(){ running=false; cancelAnimationFrame(raf); if(VID){ try{ vid.pause() }catch(e){} fx.style.clipPath='' } intro.classList.add('done'); intro.style.opacity=''; document.body.classList.remove('lock','intro-on');
     ci.clearRect(0,0,W,H) }
+  function playVid(){
+    size(); intro.classList.remove('done'); intro.style.opacity=1; skipB.style.opacity=1; fx.style.opacity=0; wash.style.opacity=0; hud.style.opacity=0;
+    vid.style.transform='none'; vid.style.filter=''; fx.style.clipPath=''; vid.style.opacity=1; vid.style.visibility='visible';
+    document.body.classList.add('lock','intro-on'); running=true; cancelAnimationFrame(raf);
+    var go=false;
+    function start(){ if(go||!running) return; go=true; t0=performance.now(); raf=requestAnimationFrame(frame) }
+    function skipToFields(){ if(go||!running) return; go=true; finish() }
+    try{ vid.currentTime=0 }catch(e){}
+    vid.onplaying=start;
+    var pr; try{ pr=vid.play() }catch(e){ skipToFields() }
+    if(pr&&pr.catch) pr.catch(skipToFields);
+    setTimeout(function(){ if(!go){ if(vid.readyState>=3) start(); else skipToFields() } },4000);
+  }
+
   function play(){
+    if(VID){ playVid(); return }
     if(!renderer && !noGL){ try{ build() }catch(e){ renderer=null; noGL=true } }
     size(); intro.classList.remove('done'); intro.style.opacity=1; skipB.style.opacity=1; fx.style.opacity=0; wash.style.opacity=0; hud.style.opacity=0;
     camLook=null; lastT=-1; snapped=false; document.body.classList.add('lock','intro-on'); running=true;
