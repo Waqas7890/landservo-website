@@ -1,20 +1,20 @@
 {
   "app": "Land Survo",
-  "version": "4.5",
-  "build": 45,
-  "released": "2026-11-22",
+  "version": "4.1.6",
+  "build": 112,
+  "released": "2026-12-25",
   "min_android": "8.0",
-  "apk_url": "https://landservo.online/downloads/LandSurvo-v4.5.apk",
-  "sha256": "de00f2c0e476ce96c66e8fc3476299567a261b695e9a57dd46139cc4b73bc294",
+  "apk_url": "https://landservo.online/downloads/LandSurvo-v4.1.6.apk",
+  "sha256": "c6b8143edbe9526d49f60f848581f25a42eb6440ba431e801602341e670df888",
   "notes_en": [
-    "Faster maps: large KML files open in seconds",
-    "Steadier GPS position while standing still",
-    "New calm voice for stakeout guidance"
+    "Smoother KML lines while panning the map",
+    "Cleaner snapping: one pin per shared corner, no magnetic pull",
+    "Classic pin style is back"
   ],
   "notes_ur": [
-    "تیز نقشے: بڑی KML فائلیں سیکنڈوں میں",
-    "کھڑے ہونے پر زیادہ مستحکم جی پی ایس",
-    "اسٹیک آؤٹ کے لیے نئی پُرسکون آواز"
+    "نقشہ ہلاتے وقت KML لکیریں زیادہ مستحکم",
+    "بہتر اسنیپ: مشترکہ کونے پر ایک ہی پن، کوئی کھنچاؤ نہیں",
+    "پرانا پن اسٹائل واپس"
   ],
-  "size_mb": 6.58
+  "size_mb": 6.6
 }
